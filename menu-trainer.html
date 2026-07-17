@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Меню — тренажёр</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --wine:#7A1F2B; --wine-deep:#5E141F; --ink:#2B2320;
+  --paper:#F3E8D6; --card:#FCF8EF; --card-2:#F7EEDD;
+  --ochre:#B87421; --gold:#D6A23E; --herb:#4E7A3A; --herb-soft:#e8efdf;
+  --muted:#8C8073; --line:rgba(43,35,32,.14); --line-2:rgba(43,35,32,.08);
+  --shadow:0 10px 30px -12px rgba(43,20,15,.35);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Manrope",system-ui,-apple-system,sans-serif;
+  background:var(--paper);
+  background-image:radial-gradient(circle at 15% -10%, rgba(214,162,62,.10), transparent 40%),radial-gradient(circle at 100% 0%, rgba(122,31,43,.07), transparent 35%);
+  color:var(--ink); line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px 80px}
+
+/* Header */
+header{padding:22px 16px 12px;max-width:720px;margin:0 auto}
+.brand{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand h1{
+  font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;
+  font-size:30px;line-height:1;margin:0;color:var(--wine);letter-spacing:.2px;
+}
+.brand .sub{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.progress-line{margin-top:14px;display:flex;align-items:center;gap:12px}
+.bar{flex:1;height:8px;border-radius:20px;background:rgba(43,35,32,.10);overflow:hidden}
+.bar>span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--herb),#6a9a4f);border-radius:20px;transition:width .4s ease}
+.progress-line .lbl{font-size:12.5px;font-weight:700;color:var(--herb);white-space:nowrap}
+
+/* Tabs */
+.tabs{display:flex;gap:6px;background:rgba(43,35,32,.06);padding:5px;border-radius:14px;margin:16px 0 4px}
+.tabs button{
+  flex:1;border:0;background:transparent;font-family:inherit;font-weight:700;font-size:14px;
+  color:var(--muted);padding:10px 6px;border-radius:10px;cursor:pointer;transition:.18s;
+}
+.tabs button.on{background:var(--card);color:var(--wine);box-shadow:0 2px 8px -3px rgba(0,0,0,.25)}
+
+/* Controls */
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 4px}
+select,input[type=search]{
+  font-family:inherit;font-size:14px;color:var(--ink);background:var(--card);
+  border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-weight:600;
+}
+input[type=search]{flex:1;min-width:180px}
+select{cursor:pointer}
+.chip{
+  border:1px solid var(--line);background:var(--card);border-radius:20px;padding:7px 13px;
+  font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;transition:.15s;user-select:none;
+}
+.chip.on{background:var(--wine);color:#fff;border-color:var(--wine)}
+.ghost-btn{
+  border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px;
+  font-family:inherit;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;
+}
+.ghost-btn:active{transform:translateY(1px)}
+
+/* ---- FLASHCARDS ---- */
+.counter{text-align:center;font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.05em;margin:14px 0 8px}
+.scene{perspective:1600px;margin:0 auto}
+.card{
+  position:relative;width:100%;min-height:420px;trans-style:preserve-3d;transform-style:preserve-3d;
+  transition:transform .5s cubic-bezier(.2,.7,.2,1);cursor:pointer;
+}
+.card.flip{transform:rotateY(180deg)}
+.face{
+  position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:18px;background:var(--card);box-shadow:var(--shadow);
+  border:1px solid var(--line-2);overflow:hidden;display:flex;flex-direction:column;
+}
+.face.front{align-items:stretch}
+.face.back{transform:rotateY(180deg)}
+.card-top{background:var(--wine);color:#f4dfc9;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card-top .cat{font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:700}
+.new-pill{background:var(--gold);color:#3a2408;font-size:10px;font-weight:800;letter-spacing:.1em;padding:3px 8px;border-radius:20px}
+.front-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px 24px}
+.front-body h2{
+  font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:31px;line-height:1.12;
+  margin:0;color:var(--ink);white-space:pre-line;
+}
+.front-rule{width:44px;height:2px;background:var(--ochre);margin:18px auto}
+.tap-hint{font-size:12.5px;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:6px}
+.learned-mark{position:absolute;top:52px;right:16px;color:var(--herb);font-size:13px;font-weight:800;display:none;align-items:center;gap:4px}
+.card.is-learned .learned-mark{display:flex}
+.back-body{flex:1;overflow-y:auto;padding:16px 18px 18px}
+.sec{margin-bottom:14px}
+.sec:last-child{margin-bottom:0}
+.sec h3{
+  font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ochre);
+  font-weight:800;margin:0 0 5px;display:flex;align-items:center;gap:7px;
+}
+.sec p{margin:0;font-size:14.5px;line-height:1.5;white-space:pre-line;color:#3a322c}
+.sec.desc p{font-style:italic;color:#5a4f46}
+.back-name{font-family:"Cormorant Garamond",serif;font-weight:700;font-size:20px;color:var(--wine);margin:0 0 2px;white-space:pre-line}
+
+.card-actions{display:flex;gap:10px;margin-top:14px}
+.card-actions .nav{
+  flex:0 0 54px;border:1px solid var(--line);background:var(--card);border-radius:12px;
+  font-size:20px;color:var(--ink);cursor:pointer;padding:12px 0;font-weight:700;
+}
+.learn-btn{
+  flex:1;border:0;border-radius:12px;padding:13px;font-family:inherit;font-weight:800;font-size:15px;
+  cursor:pointer;background:var(--herb);color:#fff;transition:.15s;letter-spacing:.02em;
+}
+.learn-btn.done{background:var(--herb-soft);color:var(--herb);border:1px solid rgba(78,122,58,.35)}
+.nav:active,.learn-btn:active{transform:translateY(1px)}
+
+/* ---- LIST ---- */
+.cat-block{margin-top:14px;border:1px solid var(--line-2);border-radius:14px;overflow:hidden;background:var(--card)}
+.cat-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px;cursor:pointer;background:var(--card-2)}
+.cat-head h3{font-family:"Cormorant Garamond",serif;font-weight:700;font-size:20px;margin:0;color:var(--wine)}
+.cat-head .meta{font-size:12px;font-weight:700;color:var(--muted)}
+.cat-head .mini{width:66px;height:6px;border-radius:20px;background:rgba(43,35,32,.1);overflow:hidden;margin-left:auto;margin-right:4px}
+.cat-head .mini>span{display:block;height:100%;background:var(--herb)}
+.dish{border-top:1px solid var(--line-2)}
+.dish-head{display:flex;align-items:flex-start;gap:11px;padding:12px 16px;cursor:pointer}
+.check{
+  flex:0 0 22px;width:22px;height:22px;border-radius:7px;border:2px solid var(--line);
+  margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;
+  cursor:pointer;transition:.15s;background:transparent;
+}
+.check.on{background:var(--herb);border-color:var(--herb)}
+.dish-title{flex:1;font-weight:700;font-size:15px;white-space:pre-line}
+.dish-title .n{color:var(--gold);font-size:10px;font-weight:800;letter-spacing:.08em;margin-left:6px;vertical-align:2px}
+.dish-body{padding:0 16px 14px 49px;display:none}
+.dish.open .dish-body{display:block}
+.dish-body .sec{margin-bottom:11px}
+.arrow{color:var(--muted);font-size:13px;margin-top:2px;transition:.2s}
+.dish.open .arrow{transform:rotate(90deg)}
+
+/* ---- QUIZ ---- */
+.quiz-start{background:var(--card);border:1px solid var(--line-2);border-radius:16px;padding:22px;margin-top:16px;box-shadow:var(--shadow)}
+.quiz-start h2{font-family:"Cormorant Garamond",serif;color:var(--wine);font-size:24px;margin:0 0 6px}
+.quiz-start p{margin:0 0 16px;color:var(--muted);font-size:14px}
+.field-lbl{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--ochre);margin:14px 0 7px}
+.big-btn{
+  width:100%;border:0;border-radius:12px;padding:15px;font-family:inherit;font-weight:800;font-size:16px;
+  background:var(--wine);color:#fff;cursor:pointer;margin-top:20px;letter-spacing:.02em;
+}
+.big-btn:active{transform:translateY(1px)}
+.qbar{height:6px;border-radius:20px;background:rgba(43,35,32,.1);overflow:hidden;margin:18px 0}
+.qbar>span{display:block;height:100%;background:var(--wine);transition:width .3s}
+.q-card{background:var(--card);border:1px solid var(--line-2);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+.q-kind{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--ochre);margin-bottom:8px}
+.q-text{font-size:17px;font-weight:700;line-height:1.35;white-space:pre-line}
+.q-text .quote{font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:600;font-size:18px;color:#4a4038;display:block;margin-top:6px}
+.opts{margin-top:16px;display:flex;flex-direction:column;gap:9px}
+.opt{
+  text-align:left;border:1.5px solid var(--line);background:var(--card-2);border-radius:12px;
+  padding:13px 15px;font-family:inherit;font-size:14.5px;font-weight:600;color:var(--ink);cursor:pointer;
+  transition:.12s;white-space:pre-line;
+}
+.opt:hover{border-color:var(--ochre)}
+.opt.correct{background:var(--herb-soft);border-color:var(--herb);color:#2f4d22}
+.opt.wrong{background:#f7e3e0;border-color:#b4453a;color:#7d2b23}
+.opt:disabled{cursor:default}
+.q-next{margin-top:16px;width:100%;border:0;border-radius:12px;padding:14px;font-family:inherit;font-weight:800;font-size:15px;background:var(--wine);color:#fff;cursor:pointer;opacity:0;pointer-events:none;transition:.2s}
+.q-next.show{opacity:1;pointer-events:auto}
+.result{text-align:center;background:var(--card);border-radius:16px;padding:30px 22px;box-shadow:var(--shadow);border:1px solid var(--line-2)}
+.result .score{font-family:"Cormorant Garamond",serif;font-size:56px;font-weight:700;color:var(--wine);line-height:1}
+.result .of{color:var(--muted);font-weight:700;font-size:16px;margin-top:2px}
+.result .msg{margin:14px 0 20px;font-size:15px;color:#4a4038}
+
+.empty{text-align:center;color:var(--muted);padding:50px 20px;font-weight:600}
+.hidden{display:none!important}
+@media (prefers-reduced-motion: reduce){.card{transition:none}}
+@media (max-width:420px){.front-body h2{font-size:27px}.brand h1{font-size:26px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>Меню кухни</h1>
+    <span class="sub">Тренажёр · заучивание</span>
+  </div>
+  <div class="progress-line">
+    <div class="bar"><span id="pbar"></span></div>
+    <span class="lbl" id="plbl">0 / 0</span>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="tabs">
+    <button data-mode="cards" class="on">Карточки</button>
+    <button data-mode="list">Список</button>
+    <button data-mode="quiz">Тест</button>
+  </div>
+
+  <!-- CARDS -->
+  <section id="mode-cards">
+    <div class="controls">
+      <select id="cat-filter"></select>
+      <span class="chip" id="f-new">⭐ Только новые</span>
+      <span class="chip" id="f-unlearned">Невыученные</span>
+      <span class="chip on" id="f-brief">✂️ Кратко</span>
+      <button class="ghost-btn" id="shuffle">⇄ Перемешать</button>
+    </div>
+    <div class="counter" id="counter">— / —</div>
+    <div class="scene">
+      <div class="card" id="card">
+        <div class="face front">
+          <div class="card-top"><span class="cat" id="c-cat"></span><span class="new-pill hidden" id="c-new">НОВОЕ</span></div>
+          <div class="learned-mark">✓ выучено</div>
+          <div class="front-body">
+            <h2 id="c-name"></h2>
+            <div class="front-rule"></div>
+            <span class="tap-hint">↻ нажми, чтобы вспомнить и проверить</span>
+          </div>
+        </div>
+        <div class="face back">
+          <div class="card-top"><span class="cat" id="b-cat"></span><span class="new-pill hidden" id="b-new">НОВОЕ</span></div>
+          <div class="back-body" id="back-body"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card-actions">
+      <button class="nav" id="prev">‹</button>
+      <button class="learn-btn" id="learn">✓ Выучил</button>
+      <button class="nav" id="next">›</button>
+    </div>
+  </section>
+
+  <!-- LIST -->
+  <section id="mode-list" class="hidden">
+    <div class="controls">
+      <input type="search" id="search" placeholder="Поиск: блюдо или ингредиент…">
+      <span class="chip on" id="f-brief2">✂️ Кратко</span>
+    </div>
+    <div id="list-out"></div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="mode-quiz" class="hidden">
+    <div id="quiz-out"></div>
+  </section>
+</div>
+
+<script>
+const MENU = [{"category": "ЗАВТРАКИ", "dishes": [{"name": "Сырники с вареньем и апельсиновой сметаной", "composition": "Масса на сырники: творог, сахар, мука, яйцо, сыр творожный, соль\nСметанный крем: сливки, сметана, сахарная пудра, цедра лимона, цедра апельсина.\nПодается с вишневым джемом, бананом, мята, сахарная пудра.", "comment": "", "description": "Нежные  творожные сырники  обжаривается на сковороде до золотистой корочки, а затем подаётся со сметаной и ароматным вишнёвым джемом.", "new": false, "compShort": "Масса на сырники: Творог, сахар, мука, яйцо, сыр творожный\nСметанный крем: Сливки, сметана, сахарная пудра, цедра лимона, цедра апельсина.\nПодается с вишневым джемом, бананом, мята, сахарная пудра.", "commentShort": ""}, {"name": "Глазунья из 2х яиц", "composition": "Яйцо, соль, перец черный горошек, масло растительное, масло сливочное", "comment": "", "description": "Глазунья — это традиционное блюдо, которое состоит из жареных яиц, где желток остаётся целым. Это простое и быстрое блюдо идеально подходит для завтрака или перекуса.", "new": false, "compShort": "Яйцо, масло сливочное", "commentShort": ""}, {"name": "Омлет из 3х яиц", "composition": "Яйцо, соль, перец черный горошек, масло растительное, масло сливочное, молоко", "comment": "", "description": "Омлет — это воздушное и нежное блюдо, приготовленное из яиц, молока и специй. Он является идеальным завтраком, который заряжает энергией на весь день.", "new": false, "compShort": "Яйцо, масло сливочное, молоко", "commentShort": ""}, {"name": "Скрэмбл из 3х яиц", "composition": "Яйцо, соль, перец черный горошек, масло растительное, масло сливочное", "comment": "", "description": "Скрэмбл — это нежное воздушное блюдо, приготовленное из яиц и сливочного масла.\nСочетание яиц, соли, перца и сливочного масла создаёт неповторимый вкус", "new": false, "compShort": "Яйцо, масло сливочное", "commentShort": ""}, {"name": "Шакшука", "composition": "Лук репчатый, перец болгарский, помидоры, томаты в с/с, 2 яйца, бульон куриный, зажарка, масло растительное, соль, перец черный горошек, базилик зеленый, кинза, масло зеленое.", "comment": "Зажарка:\nЛук, чеснок, помидор, томатная паста, аджика красная, хмели сунели (уцхо сунели), соль, перец чили, масло растительное, сахар.", "description": "Блюдо из яиц, обжаренных в насыщенном томатном соусе с добавлением пикантного лука и перца, а так же пряных специй.", "new": false, "compShort": "Лук, перец болгарский, помидоры, томаты в с/с, 2 яйца, бульон куриный, зажарка, базилик зеленый, кинза, масло зеленое.", "commentShort": "Зажарка:\nЛук, чеснок, помидор, томатная паста, аджика красная, хмели сунели (уцхо сунели), перец чили, сахар."}, {"name": "Добавки к яйцам: помидоры (50гр), сосиска (70гр), бекон (30гр), творожный сыр (30гр), шампиньоны (20гр), микс зелени (5гр), креветка (3шт), шпинат (20гр), лосось (30гр)", "composition": "", "comment": "", "description": "", "new": false, "compShort": "", "commentShort": ""}]}, {"category": "ЗАКУСКИ", "dishes": [{"name": "Хрустящие баклажаны в соусе сладкий чили", "composition": "Баклажаны, кукурузный крахмал, соус свит чили, кунжут и перец чили.", "comment": "Украшашение:\n белый кунжут, перец чили, кинза", "description": "Хрустящие баклажаны, обвалянные в кукурузном крахмале и обжаренные во фритюре, приобретают золотистую корочку и неповторимый вкус.", "new": false, "compShort": "Баклажаны, кукурузный крахмал, соус свит чили, кунжут и перец чили.", "commentShort": "Украшашение:\nБелый кунжут, перец чили, кинза"}, {"name": "Лобио", "composition": "Лобио: фасоль красная, лук репчатый, кинза, аджика красная мокрая, чеснок, масло растительное, соль/перец, бульон говяжий, томатная паста, хмели сунели (уцхо сунели).", "comment": "Украшашение: \nгрецкий орех, микс зелени.", "description": "Лобио — это традиционное грузинское блюдо, приготовленное из красной фасоли.Красная фасоль придаёт ему плотную и мягкую текстуру, а характерные для грузинской кухни специи — добавляют уникальный аромат и сложный вкус.", "new": false, "compShort": "Лобио: Фасоль красная, лук, кинза, аджика красная мокрая, чеснок, бульон говяжий, томатная паста, хмели сунели (уцхо сунели).", "commentShort": "Украшашение:\nГрецкий орех, микс зелени."}, {"name": "Горячее лобио", "composition": "Лобио: фасоль красная, лук репчатый, чеснок, кинза, аджика красная мокрая, масло растительное, хмели сунели, соль/перец, говяжий бульон, томатная паста, рубленный микс зелени.\nАджика зеленая мокрая, соус чимичури, бульон куриный. \nПодается с пилюской (маринованая капуста), солеными огурцами и с\n 2 шт. лепешек.", "comment": "Украшашение: \nгрецкий орех, зеленое масло, перец чили, копченый сыр сулугуни, микс зелени.\n\nСоус чими чури: \nбаза травяная (петрушка, кинза, базилик зеленый, чеснок, лимон, горчица зернистая, перец чили, соль/перец, масло оливковое, лук репчатый, майонез, масло растительное)", "description": "Горячий лобио — это ароматное и сытное грузинское блюдо, приготовленное из красной фасоли. Оно сочетает в себе мягкость фасоли, богатый вкус специй и свежесть зелени.", "new": false, "compShort": "Лобио: Фасоль красная, лук, чеснок, кинза, аджика красная мокрая, хмели сунели, говяжий бульон, томатная паста, рубленный микс зелени.\nАджика зеленая мокрая, соус чимичури, бульон куриный.\nПодается с пилюской (маринованая капуста), солеными огурцами и с\n2 шт. лепешек.", "commentShort": "Украшашение:\nГрецкий орех, зеленое масло, перец чили, копченый сыр сулугуни, микс зелени.\nСоус чими чури:\nБаза травяная (петрушка, кинза, базилик зеленый, чеснок, лимон, горчица зернистая, перец чили, масло оливковое, лук, майонез, масло растительное)"}, {"name": "Ассорти пхали", "composition": "Пхали из шампиньонов\n шампиньоны, лук репчатый, масло растительное, масло трюфельное, соль, кинза и паста ореховая, соль, кинза\nПхали нут\n горох нут, паста ореховая, кинза, томаты вяленые, соль, перец черный горошек\nПхали из стручковой фасоли\n фасоль стручковая, аджика красная мокрая, паста ореховая, кинза, соль\nПхали свекла\n (свекла, паста ореховая, кинза, соль). Подается с Панна коттой из брынзы (сыр брынза, соус чими чури, сливки 22%) Масло зеленое, Микс зелени", "comment": "Украшашение: \nпанна котта из брынзы, зеленое масло, микс зелени.\n\nПаста ореховая: \n(орех грецкий, аджика сухая, соль, куриный бульон, вода)\n\nСоус чими чури: \nбаза травяная (петрушка, кинза, базилик зеленый, чеснок, лимон, горчица зернистая, перец чили, соль/перец, масло оливковое, лук репчатый, майонез, масло растительное)", "description": "Ассорти пхали — это яркое и разнообразное блюдо грузинской кухни, созданное из множества ингредиентов под одной ореховой заправкой. Это идеальное сочетание вкусов и текстур, которое непременно порадует вас", "new": false, "compShort": "Пхали из шампиньонов\nШампиньоны, лук, масло трюфельное, кинза и паста ореховая, кинза\nПхали нут\nГорох нут, паста ореховая, кинза, томаты вяленые\nПхали из стручковой фасоли\nФасоль стручковая, аджика красная мокрая, паста ореховая, кинза\nПхали свекла\n(свекла, паста ореховая, кинза, соль). Подается с Панна коттой из брынзы (сыр брынза, соус чими чури, сливки 22%) Масло зеленое, Микс зелени", "commentShort": "Украшашение:\nПанна котта из брынзы, зеленое масло, микс зелени.\nПаста ореховая:\n(орех грецкий, аджика сухая, куриный бульон, вода)\nСоус чими чури:\nБаза травяная (петрушка, кинза, базилик зеленый, чеснок, лимон, горчица зернистая, перец чили, масло оливковое, лук, майонез, масло растительное)"}, {"name": "Паштет из печени цыпленка с ткемали", "composition": "Печень куриная, лук репчатый, сливки 22%, масло сливочное, масло растительное, бульон говяжий, соль/перец, подается со сладким ткемали (соус ткемали+сахарная пудра), битые огурцы (масло кунжутное, соевый соус, сахар/соль, чеснок, кинза, уксус винный белый), ПУРИ.", "comment": "Украшение: \nзеленое масло, тыквенные семечки, микс зелени.", "description": "Нежнейший паштет из курицы с хрустящими ломтиками чиабаты - идеальная закуска, которая удивит сочетанем с пиканными битыми огурцами и ярким вкусам соуса ткемали", "new": false, "compShort": "Печень куриная, лук, сливки 22%, масло сливочное, бульон говяжий, подается со сладким ткемали (соус ткемали+сахарная пудра), битые огурцы (масло кунжутное, соевый соус, сахар, чеснок, кинза, уксус винный белый), ПУРИ.", "commentShort": "Украшение:\nЗеленое масло, тыквенные семечки, микс зелени."}, {"name": "Рулетики из баклажанов", "composition": "Баклажаны, ореховая паста (орех грецкий, аджика сухая, бульон, вода, соль)", "comment": "Украшашение: \nмикс зелени, зеленое масло", "description": "Рулетики из баклажан- пикантная холодная закуска с орехово-чесночной начинкой. Они идеально подходят не только для обеда или ужина в будний день, но и отлично украсят любое праздничное застолье.", "new": false, "compShort": "Баклажаны, ореховая паста (орех грецкий, аджика сухая, бульон, вода, соль)", "commentShort": "Украшашение:\nМикс зелени, зеленое масло"}, {"name": "Сырная тарелка", "composition": "Сулугуни, брынза, маасдам, сыр с вялеными томатами, натвел (твердый сыр с грецким орехом), кунжут", "comment": "Подается с медом, орехом грецким, виноградом и мятой", "description": "Каждый сорт сыра  обладает своим уникальным вкусом и текстурой, создавая неповторимое сочетание.\nИдеальное сопровождение к вину.", "new": false, "compShort": "Сулугуни, брынза, маасдам, сыр с вялеными томатами, натвел (твердый сыр с грецким орехом), кунжут", "commentShort": "Подается с медом, орехом грецким, виноградом и мятой"}, {"name": "Сырные конверты с пряной аджикой", "composition": "Лаваш, масло растительное, аджика соус, начинка", "comment": "Начинка:\nяйцо, укроп, сыр брынза и сулугуни, лук зелёный", "description": "Хрустящий тонкий лаваш с тянущимся сыром, ароматным укропом и зеленым луком.", "new": false, "compShort": "Лаваш, аджика соус, начинка", "commentShort": "Начинка:\nЯйцо, укроп, сыр брынза и сулугуни, лук зелёный"}, {"name": "Перец рамиро", "composition": "Перец рамиро печеный, соус рикота шпитан, соус тонато, анчоусы, масло оливковое, масло зеленое, каперсы фри, микс зелени", "comment": "Соус рикота шпинат:\nшпинат, сыр рикота, соль/перец, сыр пармезан\nСоус тонато:\nфиле тунца, майонез, масло растительное, каперсы", "description": "Ароматный печеный перец с воздушным соусом из рикоты и шпината, с добавлением соуса из нежного тунца и пикантных каперсов.", "new": true, "compShort": "Перец рамиро печеный, соус рикота шпитан, соус тонато, анчоусы, масло оливковое, масло зеленое, каперсы фри, микс зелени", "commentShort": "Соус рикота шпинат:\nШпинат, сыр рикота, сыр пармезан\nСоус тонато:\nФиле тунца, майонез, каперсы"}, {"name": "Сациви с куриным бедром", "composition": "Шашлык из курицы в маринаде, соус сациви, бульон куриный, масло зеленое, укроп", "comment": "Маринад:\nбедро куриное, лук репчатый, соль/перец, аджика сухая, газ вода, сок лимона, уксус столовый, масло растительное\nСоус сациви:\nорех грецкий, лук репчатый, кинза, масло растительное, ореховая специя, хмели сунели, аджика красная мокрая, соль/перец", "description": "Нежное томленое куриное филе в пряном ореховом соусе с добавлением ароматной зелени.", "new": true, "compShort": "Шашлык из курицы в маринаде, соус сациви, бульон куриный, масло зеленое, укроп", "commentShort": "Маринад:\nБедро куриное, лук, аджика сухая, газ вода, сок лимона, уксус столовый\nСоус сациви:\nОрех грецкий, лук, кинза, ореховая специя, хмели сунели, аджика красная мокрая"}, {"name": "Жареный сулугуни", "composition": "Сыр сулугуни, томаты, мука пшеничная и кукурузный крахмал (для панировки сыра), масло растительное, масло зелёное, микс зелень", "comment": "Соус чими чури: \nбаза травяная (петрушка, кинза, базилик зеленый, чеснок, лимон, горчица зернистая, перец чили, соль/перец, масло оливковое, лук репчатый, майонез, масло растительное)", "description": "Золотистая корочка сыра, хрустящая и одновременно нежная внутри, в сочетании с мятной аджикой создаёт неповторимый вкус", "new": false, "compShort": "Сыр сулугуни, томаты, мука пшеничная и кукурузный крахмал (для панировки сыра), масло зелёное, микс зелень", "commentShort": "Соус чими чури:\nБаза травяная (петрушка, кинза, базилик зеленый, чеснок, лимон, горчица зернистая, перец чили, масло оливковое, лук, майонез, масло растительное)"}, {"name": "Печёные шампиньоны с сыром", "composition": "Шампиньоны фаршированные (белый чесночный соус + сыр сулугуни) кинза, масло растительное.", "comment": "Украшается аджикой, миксом зелени, зеленым маслом.\nЧесночный соус: \nсметана, майонез, чеснок, укроп, соль/перец.", "description": "Печёные шампиньоны с сыром - это сочное и нежное блюдо с расплавленным сыром внутри и хрустящей корочкой снаружи", "new": false, "compShort": "Шампиньоны фаршированные (белый чесночный соус + сыр сулугуни) кинза", "commentShort": "Украшается аджикой, миксом зелени, зеленым маслом.\nЧесночный соус:\nСметана, майонез, чеснок, укроп"}, {"name": "Сыр копченый жареный", "composition": "Сыр чечил, соус", "comment": "Соус:\nСливки, свит чили, терияки\nУкрашение:\n аджика сухая", "description": "Быстрая, простая, но невероятна вкусная закуска. Идеально с пивом и не только. Подойдет как блюдо для двух гостей, так и для большой компании друзей.", "new": false, "compShort": "Сыр чечил, соус", "commentShort": "Соус:\nСливки, свит чили, терияки\nУкрашение:\nАджика сухая"}, {"name": "Суджук", "composition": "Говядина", "comment": "", "description": "Колбаса, которая отличается плоской формой, а также суджук славен своим острым вкусом, особым ароматом пряностей и твердой консистенцией", "new": false, "compShort": "Говядина", "commentShort": ""}, {"name": "Бастурма", "composition": "Говядина", "comment": "", "description": "Это вяленая на воздухе прессованная вырезка из просоленного мяса, покрытая слоем острой приправы чаман. \nБастурма из говядины отличается темным цветом и плотной консистенцией.", "new": false, "compShort": "Говядина", "commentShort": ""}, {"name": "Ассорти к пиву", "composition": "Кольца кальмара в панировке, луковые кольца в панировке, суджук, картофель фри сладкий, бастурма, соус, сыр пармезан, цедра лимона, масло зеленое", "comment": "Соус:\nСливки, соус терияки, соус свит чили\n\nУкрашение:\n микро зелень, земля маслин", "description": "Хрустящая корочка кальмаров и мягкая текстура внутри порадуют даже самых взыскательных гурманов. Луковые кольца — идеальная закуска для тех, кто любит острые и пряные вкусы. А  сладкий картофель фри — это отличный выбор для тех, кто хочет насладиться постоянной классикой", "new": false, "compShort": "Кольца кальмара в панировке, луковые кольца в панировке, суджук, картофель фри сладкий, бастурма, соус, сыр пармезан, цедра лимона, масло зеленое", "commentShort": "Соус:\nСливки, соус терияки, соус свит чили\nУкрашение:\nМикро зелень, земля маслин"}]}, {"category": "САЛАТЫ", "dishes": [{"name": "Овощной салат\nс жареным сулугуни", "composition": "Огурцы, помидоры, перец болгарский, лук красный, микс зелени, сыр сулугуни (яйцо, мука пшеничная, крахмал кукурузный), микс салата, укроп.", "comment": "Заправка: \nМасло растительное, уксус бальзамический, соевый соус, орегано, чеснок, соль, перец, кориандр.\n\n Украшение:\n зеленое масло\n\nМикс салата:\nлолло россо, лист салата, шпинат, айсберг", "description": "Овощной салат с жареным сулугуни — это идеальное сочетание свежести овощей, нежности сыра и ярких специй.", "new": false, "compShort": "Огурцы, помидоры, перец болгарский, лук красный, микс зелени, сыр сулугуни (яйцо, мука пшеничная, крахмал кукурузный), микс салата, укроп.", "commentShort": "Заправка:\nУксус бальзамический, соевый соус, орегано, чеснок, кориандр.\nЗеленое масло\nМикс салата:\nЛолло россо, лист салата, шпинат, айсберг"}, {"name": "Овощной салат с сыром фета", "composition": "Помидоры, огурцы, перец болгарский, лук красный, масло оливковое, соль, кинза, грецкий орех, масло зеленое, сыр фетакса, чеснок, перец чили, базилик красный, соус", "comment": "Соус:\nшпинат, мацони, соль, аджика сухая", "description": "Салат из сочных спелых овощей с добвлением нежного мусса из мацони и шпината и в сочетании с аррматным грецким орехом.", "new": true, "compShort": "Помидоры, огурцы, перец болгарский, лук красный, масло оливковое, кинза, грецкий орех, масло зеленое, сыр фетакса, чеснок, перец чили, базилик красный, соус", "commentShort": "Соус:\nШпинат, мацони, аджика сухая"}, {"name": "Зеленый салат с кунжутной заправкой", "composition": "Цукини, шпинат, руккола, салат айсберг, огурцы, зеленый горошек, соль, соус кунжутный", "comment": "Украшение: \nзеленое масло, кунжут, кунжут", "description": "Салат, гармонично сочетающий в себе сочность овощей и листьев салата, а так же нежность кунжутной заправки.", "new": false, "compShort": "Цукини, шпинат, руккола, салат айсберг, огурцы, зеленый горошек, соус кунжутный", "commentShort": "Украшение:\nЗеленое масло, кунжут, кунжут"}, {"name": "Грузинский салат \"Тбилиси\"", "composition": "Говядина отварная, перец рамиро, помидоры, перец чили, фасоль красная, чеснок, лук красный, огурцы очищенные, кинза, орех грецкий, соль/перец, масло оливковое, ткемали зеленый, хмели сунели", "comment": "Говядина:\nлук репчатый, морковь, соль/перец, лавровый лист, стебли кинзы, укропа и мяты.", "description": "Салат из ароматных овощей с добавлением нежной говядины в сочетании с пряностью грецкого ореха и красной фасоли.", "new": true, "compShort": "Говядина отварная, перец рамиро, помидоры, перец чили, фасоль красная, чеснок, лук красный, огурцы очищенные, кинза, орех грецкий, масло оливковое, ткемали зеленый, хмели сунели", "commentShort": "Говядина:\nЛук, морковь, лавровый лист, стебли кинзы, укропа и мяты."}, {"name": "Большой боул с креветками", "composition": "Соус поке, креветки тигровые, авокадо, киноа, яйцо, фасоль стручковая, кинза, огурцы, помидоры черри, соль, кунжут черный, соя проросшая, редис, шпинат, водоросли нори", "comment": "Соус поке: \nсоус устричный, соус унаги, соус кимчи, оливковое масло, лайм", "description": "Азиатское блюдо, сочетающее в себе нежность киноа с ароматными и хрустящими овощами, сочной креветкой с сладковатыми нотками соуса поке", "new": false, "compShort": "Соус поке, креветки тигровые, авокадо, киноа, яйцо, фасоль стручковая, кинза, огурцы, помидоры черри, кунжут черный, соя проросшая, редис, шпинат, водоросли нори", "commentShort": "Соус поке:\nСоус устричный, соус унаги, соус кимчи, оливковое масло, лайм"}, {"name": "Цезаридзе с курицей", "composition": "Салат айсберг, помидоры черри, багет, масло ароматизированное, соль, сыр пармезан, кинза, курица в маринаде, заправка", "comment": "Заправка:\nмайонез, масло оливковое, сливки 22%, анчоусы филе, каперсы, соус уорчестер, чеснок, сахар, соль, сок лимона, сыр пармезан, уксус бальзамический темный\n\nКурица в маринаде:\nбедро куриное, лук репчатый, соль/перец, аджика сухая, газ вода, сок лимона.", "description": "Классический салат в основе которого хрустящий салат айсберг, сочные томаты черри, куриное филе обжаренное до золотистой цвета и насыщенная пряная заправка.", "new": true, "compShort": "Салат айсберг, помидоры черри, багет, масло ароматизированное, сыр пармезан, кинза, курица в маринаде, заправка", "commentShort": "Заправка:\nМайонез, масло оливковое, сливки 22%, анчоусы филе, каперсы, соус уорчестер, чеснок, сахар, сок лимона, сыр пармезан, уксус бальзамический темный\nКурица в маринаде:\nБедро куриное, лук, аджика сухая, газ вода, сок лимона."}, {"name": "Цезаридзе с креветкой", "composition": "Салат айсберг, помидоры черри, багет, масло ароматизированное, соль, сыр пармезан, кинза, креветки тогровые, заправка", "comment": "Заправка:\nмайонез, масло оливковое, сливки 22%, анчоусы филе, каперсы, соус уорчестер, чеснок, сахар, соль, сок лимона, сыр пармезан, уксус бальзамический темный", "description": "Классический салат в основе которого хрустящий салат айсберг, сочные томаты черри, нежные тигровые креветки и насыщенная пряная заправка.", "new": true, "compShort": "Салат айсберг, помидоры черри, багет, масло ароматизированное, сыр пармезан, кинза, креветки тогровые, заправка", "commentShort": "Заправка:\nМайонез, масло оливковое, сливки 22%, анчоусы филе, каперсы, соус уорчестер, чеснок, сахар, сок лимона, сыр пармезан, уксус бальзамический темный"}, {"name": "Цезаридзе с лососем", "composition": "Салат айсберг, помидоры черри, багет, масло ароматизированное, соль, сыр пармезан, кинза, лосось слабосоленый, заправка", "comment": "Заправка:\nмайонез, масло оливковое, сливки 22%, анчоусы филе, каперсы, соус уорчестер, чеснок, сахар, соль, сок лимона, сыр пармезан, уксус бальзамический темный", "description": "Классический салат в основе которого хрустящий салат айсберг, сочные томаты черри, нежный слабосоленый лосось и насыщенная пряная заправка.", "new": true, "compShort": "Салат айсберг, помидоры черри, багет, масло ароматизированное, сыр пармезан, кинза, лосось слабосоленый, заправка", "commentShort": "Заправка:\nМайонез, масло оливковое, сливки 22%, анчоусы филе, каперсы, соус уорчестер, чеснок, сахар, сок лимона, сыр пармезан, уксус бальзамический темный"}, {"name": "Салат с креветками, зеленью и панна-коттой", "composition": "Креветки, помидоры, салат айсберг, салат мангольд, базилик красный, кинза, заправка, панна котта из брынзы, оливки, пармезан", "comment": "Заправка:\nсливки, терияки, сладкий чили\nПанна котта:\nсыр брынза, соус чими чури, сливки, желатин", "description": "Салат, сочетающий в себе сочность креветок, ароматных овощей и нежную панна котту из брынзы.", "new": true, "compShort": "Креветки, помидоры, салат айсберг, салат мангольд, базилик красный, кинза, заправка, панна котта из брынзы, оливки, пармезан", "commentShort": "Заправка:\nСливки, терияки, сладкий чили\nПанна котта:\nСыр брынза, соус чими чури, сливки, желатин"}, {"name": "Салат с хрустящими баклажанами, манго и сыром", "composition": "Баклажан (мука пшеничная, крахмал кукурузный, соус сладкий чили), помидоры, манго в сиропе, крем сметанный, масло растительное, соль, кинза, кунжут, перец чили, сыр козий", "comment": "Крем сметанный:\nсметана, крем риккота буко", "description": "Баклажаны карамелизированные в соусе сладкий чили с добавлением спелого манго, спелых томатов и воздушного сметаного крема.", "new": true, "compShort": "Баклажан (мука пшеничная, крахмал кукурузный, соус сладкий чили), помидоры, манго в сиропе, крем сметанный, кинза, кунжут, перец чили, сыр козий", "commentShort": "Крем сметанный:\nСметана, крем риккота буко"}]}, {"category": "СУПЫ", "dishes": [{"name": "Окрошка с индейкой", "composition": "Огурцы, редис, картофель отварной, яйцо, бедро индейки запеченое, заправка, укроп, лук зеленый", "comment": "Заправка:\nкефир, сметана, мацони, газ вода, горчица, соль/перец\n\nБедро индейки: \nмасло растительное, соль/перец, аджика сухая, хмели сунели, тимьян", "description": "Нежное запеченное бедро индейки в сочетании со свежими овощами, ароматной зеленью и заправкой с добавлением пикантной горчицы.", "new": true, "compShort": "Огурцы, редис, картофель отварной, яйцо, бедро индейки запеченое, заправка, укроп, лук зеленый", "commentShort": "Заправка:\nКефир, сметана, мацони, газ вода, горчица\nБедро индейки:\nАджика сухая, хмели сунели, тимьян"}, {"name": "Куриный суп-лапша", "composition": "Куриный бульон, ОТВАРНАЯ куриная грудка, картофель, морковь, лапша яичная, яйцо отварное, масло растительное, укроп, лук репчатый.", "comment": "Куриный бульон: \nкурица, вода, морковь, лук репчатый.", "description": "Суп состоит из насыщенного куриного бульона, картофеля, моркови, яичной лапши, отварного яйца, петрушки, растительного масла и лука. Золотистый бульон, лапша и яркие овощи создают неповторимую вкусовую палитру, которая согревает и насыщает.", "new": false, "compShort": "Куриный бульон, ОТВАРНАЯ куриная грудка, картофель, морковь, лапша яичная, яйцо отварное, укроп, лук", "commentShort": "Куриный бульон:\nКурица, вода, морковь, лук"}, {"name": "Харчо с говядиной", "composition": "Бульон говяжий, рис круглый отварной, кинза, масло растительное, соль, перец черный, говядина мякоть отварная, зажарка на харчо.", "comment": "Бульон: \nморковь, лук репчатый, лавровый лист, перец черный горошек, кости говяжьи, вода\n\nЗажарка на харчо: \nпомидоры, лук репчатый, аджика сухая, чеснок, хмели сунели, соль/сахар, перец чили, томатная паста, масло растительное.\nПодается с пури, сметаной, зеленым  луком и чесноком.", "description": "Харчо с говядиной — это традиционное грузинское блюдо, которое подают с пури  и сметаной. Ароматное харчо готовится из говядины, риса, чеснока, лука и специй. Добавление сухой аджики  и томатной пасты придаёт супу приятную кислинку.", "new": false, "compShort": "Бульон говяжий, рис круглый отварной, кинза, говядина мякоть отварная, зажарка на харчо.", "commentShort": "Бульон:\nМорковь, лук, лавровый лист, кости говяжьи, вода\nЗажарка на харчо:\nПомидоры, лук, аджика сухая, чеснок, хмели сунели, сахар, перец чили, томатная паста\nПодается с пури, сметаной, зеленым  луком и чесноком."}, {"name": "Грибной крем-суп", "composition": "Картофель, лук репчатый, морковь, грибы шампиньоны, грибы вешенки, тимьян, чеснок, сливки 22%, соль/перец, бульон куриный.", "comment": "Украшение: \nтрюфельное масло, слайсы шампиньона, микс зелени. Подается с чесночными сухариками.", "description": "Классический сливочно-грибной суп - блюдо, любимое всеми. Нежное и ароманое блюдо, картофель и сливки создают нежную, приятную текстуру", "new": false, "compShort": "Картофель, лук, морковь, грибы шампиньоны, грибы вешенки, тимьян, чеснок, сливки 22%, бульон куриный.", "commentShort": "Украшение:\nТрюфельное масло, слайсы шампиньона, микс зелени. Подается с чесночными сухариками."}, {"name": "Грузинский суп с бараниной", "composition": "Ребра баранины отварные, картофель отварной, перец чили, горох нут, бульон куриный, лук репчатый, микс зелени, масло растительное, мука кукурузная, ореховая специя, тархун", "comment": "Ребра баранины отварные:\nребра баранины, лук репчатый, морковь, соль/перец, лавровый лист, стебли кинзы, укропа и мяты.", "description": "Насыщенный бульон из сочных ребер баранины в сочетании с отварным картофелем, пикантным перцем чили, нежным нутом и ароматным репчатым луком.", "new": true, "compShort": "Ребра баранины отварные, картофель отварной, перец чили, горох нут, бульон куриный, лук, микс зелени, мука кукурузная, ореховая специя, тархун", "commentShort": "Ребра баранины отварные:\nРебра баранины, лук, морковь, лавровый лист, стебли кинзы, укропа и мяты."}]}, {"category": "ХИНКАЛИ", "dishes": [{"name": "Хинкали со свино-говяжьим фаршем", "composition": "Тесто на хинкали: соль, яйцо, вода, мука, масло растительное\n Фарш: свиная лопатка, говядина, вода, соль/перец, лук репчатый, кинза, аджика красная мокрая.", "comment": "Шапка хинкалей КРУГ", "description": "Хинкали, наполненные ароматным фаршем из свинины и говядины. Фарш готовится с добавлением черного перца, зелени и специй, что придаёт ему неповторимый вкус и аромат.", "new": false, "compShort": "Тесто на хинкали: Яйцо, вода, мука\nФарш: Свиная лопатка, говядина, вода, лук, кинза, аджика красная мокрая.", "commentShort": "Шапка хинкалей КРУГ"}, {"name": "Хинкали с курицей", "composition": "Тесто на хинкали: соль, яйцо, вода, мука, масло растительное \nФарш: бедро куриное, жир говяжий, лук репчатый, кинза, соль/перец, аджика сухая, аджика красная мокрая.", "comment": "Шапка хинкалей КВАДРАТ", "description": "Хинкали с курицей - это идеальное сочетание тонкого теста и ароматной начинки из куриного фарша, приправленного специями и зеленью.", "new": false, "compShort": "Тесто на хинкали: Яйцо, вода, мука\nФарш: Бедро куриное, жир говяжий, лук, кинза, аджика сухая, аджика красная мокрая.", "commentShort": "Шапка хинкалей КВАДРАТ"}, {"name": "Хинкали с бараниной", "composition": "Тесто на хинкали:\nяйцо, соль, вода, мука пшеничная, масло растительное\nФарш:\nбаранина мякоть, лук репчатый, кинза, аджика красная мокрая, соль/перец, мята", "comment": "Шампа ТРЕУГОЛЬНИК", "description": "Традиционое блюдо из тонкого теста с сочным фаршем из баранины с добавлением пикантных специй.", "new": true, "compShort": "Тесто на хинкали:\nЯйцо, вода, мука пшеничная\nФарш:\nБаранина мякоть, лук, кинза, аджика красная мокрая, мята", "commentShort": "Шампа ТРЕУГОЛЬНИК"}, {"name": "Хинкали с сыром", "composition": "Тесто: яйцо, соль, вода, мука пшеничная, масло растительное  \nНачинка: сыр творожный, брынза+сулугуни, сливки, кинза", "comment": "Шапка хинкалей СКОШЕННАЯ", "description": "Хинкали с сыром — это удивительное блюдо, которое сочетает в себе традиции грузинской кухни и современный кулинарный подход. Нежное тесто, приготовленное из пшеничной муки, воды и соли, создаёт идеальную основу для начинки из свежего сыра, смешанного с зеленью и специями.", "new": false, "compShort": "Тесто: Яйцо, вода, мука пшеничная\nНачинка: Сыр творожный, брынза+сулугуни, сливки, кинза", "commentShort": "Шапка хинкалей СКОШЕННАЯ"}, {"name": "Хинкали Том ям", "composition": "Тесто на хинкали:\nяйцо, соль, вода, мука пшеничная, масло растительное\nСоус том ям:\nлук репчатый, масло растительное, бульон куриный, молоко кокосовое, паста том ям, помидоры, сок лайма, креветки", "comment": "", "description": "Необычный вариация хинкалей, которая сочетает в себе нежное и тонкое тесто, пикантный соус том ям и сочную креветку.", "new": true, "compShort": "Тесто на хинкали:\nЯйцо, вода, мука пшеничная\nСоус том ям:\nЛук, бульон куриный, молоко кокосовое, паста том ям, помидоры, сок лайма, креветки", "commentShort": ""}, {"name": "Хинкали-мини с курицей", "composition": "Тесто на хинкали: яйцо, соль, вода, мука пшеничная, масло растительное\nФарш: куриное бедро, жир говяжий, лук репчатый, соль/перец, аджика сухая, аджика красная мокрая, кинза", "comment": "Соус: \nСливки 22%, масло сливочное, бульон куриный, шампиньоны, лук репчатый, кинза, соль/перец\n\nУкрашение: \nмикс зелени, трюфельное масло, кунжут", "description": "Мини-хинкали — это маленькие, но очень в  сочные представители своего рода. Они представляют собой идеальное сочетание нежного  фарша, ароматной зелени и специй.", "new": false, "compShort": "Тесто на хинкали: Яйцо, вода, мука пшеничная\nФарш: Куриное бедро, жир говяжий, лук, аджика сухая, аджика красная мокрая, кинза", "commentShort": "Соус:\nСливки 22%, масло сливочное, бульон куриный, шампиньоны, лук, кинза\nУкрашение:\nМикс зелени, трюфельное масло, кунжут"}, {"name": "Мини-хинкали с креветкой", "composition": "Тесто: яйцо, соль, вода, мука пшеничная, масло растительное\nНачинка: креветки, крем риккота буко, огурцы, лимон, соль\nСоус: сливки, соус сладкий чили", "comment": "Украшение: \nкунжут, микс зелени", "description": "Необычные хинкали из тонкого теста с сочной начинкой из креветок, нежного творожного крема и дополняет это блюдо слегка пикантный соус из сливок и свит чили.", "new": false, "compShort": "Тесто: Яйцо, вода, мука пшеничная\nНачинка: Креветки, крем риккота буко, огурцы, лимон\nСоус: Сливки, соус сладкий чили", "commentShort": "Украшение:\nКунжут, микс зелени"}]}, {"category": "ОСНОВНЫЕ БЛЮДА", "dishes": [{"name": "Чанахи из курицы, запечённое в кеци", "composition": "Курица в маринаде, грибы шампиньоны, лук репчатый, лук зеленый, картофель бейби отварной, сливки 22%, масло сливочное, бульон куриный, помидоры, масло растительное, кукуруза консервированная, соль/перец, тесто слоеное, яйцо", "comment": "Маринад курицы: \nбедро куриное, лук репчатый, соль/перец, аджика сухая, газ.вода, сок лимона, уксус, масло растительное.", "description": "Грузинское блюдо, которое готовится в специальной глиняной посуде кеци, состоящее из сочного куриного филе с добавлением хрустящих овощей и накрытое нежным слоёным тестом.", "new": false, "compShort": "Курица в маринаде, грибы шампиньоны, лук, лук зеленый, картофель бейби отварной, сливки 22%, масло сливочное, бульон куриный, помидоры, кукуруза консервированная, тесто слоеное, яйцо", "commentShort": "Маринад курицы:\nБедро куриное, лук, аджика сухая, газ.вода, сок лимона, уксус"}, {"name": "Долма из говядины", "composition": "Виноградные листья, отварной рис, говяжий фарш, репчатый лук, зира, соль/перец, аджика зеленая мокрая, тархун, бульон говяжий, масло сливочное", "comment": "Подается на сметане, сверху микс зелени и зеленое масло", "description": "Долма состоит из нежных виноградных листьев, сочного фарша говядины и ароматного риса. В сочетании со свежей сметаной", "new": false, "compShort": "Виноградные листья, отварной рис, говяжий фарш, репчатый лук, зира, аджика зеленая мокрая, тархун, бульон говяжий, масло сливочное", "commentShort": "Подается на сметане, сверху микс зелени и зеленое масло"}, {"name": "Оджахури со свининой", "composition": "Свинина в маринаде, картофель на оджахури, лук репчатый, перец болгарский, помидоры, чеснок, масло растительное, масло сливочное, куриный бульон, кинза", "comment": "Картофель на оджахури: \nмолодой картофель, соль/перец, аджика сухая, чеснок, тимьян, масло растительное. \nСвинина в маринаде: \nсвиная шея, лук репчатый, соль/перец, аджика сухая, газ.вода, сок лимона, уксус, масло растительное.\nУкрашение: \nмелко рубленая кинза, перец чили", "description": "Традиционое блюдо грузинкой кухни,  в основе которого сочная свинина с пряным картофелем и нежными ароматными овощами.", "new": false, "compShort": "Свинина в маринаде, картофель на оджахури, лук, перец болгарский, помидоры, чеснок, масло сливочное, куриный бульон, кинза", "commentShort": "Картофель на оджахури:\nМолодой картофель, аджика сухая, чеснок, тимьян\nСвинина в маринаде:\nСвиная шея, лук, аджика сухая, газ.вода, сок лимона, уксус\nУкрашение:\nМелко рубленая кинза, перец чили"}, {"name": "Цыпленок чахохбили", "composition": "Бедро куриное, лук репчатый, бульон говяжий, масло растительное, кинза, микс зелени, орех грецкий, зажарка", "comment": "Зажарка:\nпомидор, лук репчатый, аджика сухая, чеснок, хмели сунели, соль, сахар, перец чили, томатная паста, масло растительное", "description": "Сочное куриное бедро обжаренное с ароматным луком и насыщенным томатным соусом.", "new": true, "compShort": "Бедро куриное, лук, бульон говяжий, кинза, микс зелени, орех грецкий, зажарка", "commentShort": "Зажарка:\nПомидор, лук, аджика сухая, чеснок, хмели сунели, сахар, перец чили, томатная паста"}, {"name": "Чкмерули", "composition": "Голень куриная запеченая, чеснок, молоко, сливки 22%, масло растительное, лимон, соль/перец, бульон куриный, кинза, масло сливочное, мука пшеничная.", "comment": "Голень куриная:\nголень куриная, лук репчатый, соль/перец, ореховая специя, ткемали зеленый, масло растительное", "description": "Запеченая куриная голень под ароматным сливочно-чесночным соусом.", "new": true, "compShort": "Голень куриная запеченая, чеснок, молоко, сливки 22%, лимон, бульон куриный, кинза, масло сливочное, мука пшеничная.", "commentShort": "Голень куриная:\nГолень куриная, лук, ореховая специя, ткемали зеленый"}, {"name": "Чакапули из баранины", "composition": "Картофель бейби отварной, слива свежая, перец чили, лук зеленый, тархун, базилик красный, мята, ребра баранины отварные, соль/перец, бульон куриный, масло растительное, перец болгарский", "comment": "Ребра баранины отварные:\nребра баранины, лук репчатый, морковь, соль/перец, лавровый лист, стебли кинзы, укропа и мяты.", "description": "Ароматные ребра баранины в сочетании с нежным отварным картофелем бейби, сочной сливой и пряными специями.", "new": true, "compShort": "Картофель бейби отварной, слива свежая, перец чили, лук зеленый, тархун, базилик красный, мята, ребра баранины отварные, бульон куриный, перец болгарский", "commentShort": "Ребра баранины отварные:\nРебра баранины, лук, морковь, лавровый лист, стебли кинзы, укропа и мяты."}, {"name": "Филе пангасиуса в хрустящей корочке с пюре и соусом васаби", "composition": "Морской язык (пангасиус), кляр, соль/перец, сливки 22%, масло сливочное, масло лаймовое, лук зелёный, картофельное пюре, васаби сладкий, микс зелени", "comment": "Кляр:\nмука пшеничная, пиво, соль, яйцо, сок лимона\n\nВасаби сладкий:\nсок лимона, молоко сгущеное, майонез, васаби", "description": "Нежный морской язык в хрустящем ароматном кляре на воздушном картофельном пюре с пикантным сладким васаби.", "new": false, "compShort": "Морской язык (пангасиус), кляр, сливки 22%, масло сливочное, масло лаймовое, лук зелёный, картофельное пюре, васаби сладкий, микс зелени", "commentShort": "Кляр:\nМука пшеничная, пиво, яйцо, сок лимона\nВасаби сладкий:\nСок лимона, молоко сгущеное, майонез, васаби"}, {"name": "Котлета миланеза, панированная в кукурузных\nсухарях, с соусом тартар и картофелем фри", "composition": "Филе куриное, сухари панировочные, яйцо, соус тар тар, картофель фри, руккола, масло рыбное, масло зеленое, соль, перец черный горошек", "comment": "Соус Тар Тар: \nОгурцы соленые, Лук шалот, Майонез, Сок лимона, Соль, Перец черный горошек, Лук зеленый\n\nМасло рыбное: \nПерец чили, Чеснок, Петрушка, Масло оливковое, Сок лимона, Масло растительное\n\nУкрашение: \nземля из маслин, микро зелень", "description": "Нежное куриное мясо, обжаренное до золотистой корочки, создаёт неповторимый вкус, а панировочнные сухари придают особую изюминку.\nРыбное масло добавляет изысканности и неповторимого аромата, делая это блюдо незабываемым.", "new": false, "compShort": "Филе куриное, сухари панировочные, яйцо, соус тар тар, картофель фри, руккола, масло рыбное, масло зеленое", "commentShort": "Соус Тар Тар:\nОгурцы соленые, Лук шалот, Майонез, Сок лимона, Лук зеленый\nМасло рыбное:\nПерец чили, Чеснок, Петрушка, Масло оливковое, Сок лимона\nУкрашение:\nЗемля из маслин, микро зелень"}, {"name": "Куриное филе со шпинатом и овощным соте", "composition": "Филе куриное сувид, масло растительное, масло сливочное, баклажаны, кабачки, перец болгарский, перец чили, бульон куриный, шпинат, соль/перец, тимьян, чеснок", "comment": "Филе куриное:\nрозмарин, соль/перец, масло растительное", "description": "Нежное куриное филе с гарниром из сочных овощей с добавлением ароматных специй.", "new": true, "compShort": "Филе куриное сувид, масло сливочное, баклажаны, кабачки, перец болгарский, перец чили, бульон куриный, шпинат, тимьян, чеснок", "commentShort": "Филе куриное:\nРозмарин"}, {"name": "Бифштекс из курицы\nс картофелем и яйцом", "composition": "Фарш из курицы, картофель бэби, яйцо.\nПодается с салатом из помидоров, красного лука, кинзы", "comment": "Фарш: \nбедро куриное, жир говяжий, лук репчатый, кинза, соль/перец, аджика сухая, аджика красная мокрая, сыр сулугуни.\nСоус: \nсливки, соус свит чили. \nУкрашение:\n микс зелени, перец черный", "description": "Нежный куриный фарш с тянущимся сыром внутри, хрустящим картофелем, сочными томатами и под пикантным соусом свит чили.", "new": false, "compShort": "Фарш из курицы, картофель бэби, яйцо.\nПодается с салатом из помидоров, красного лука, кинзы", "commentShort": "Фарш:\nБедро куриное, жир говяжий, лук, кинза, аджика сухая, аджика красная мокрая, сыр сулугуни.\nСоус:\nСливки, соус свит чили.\nУкрашение:\nМикс зелени"}, {"name": "Плов Чайханский с говядиной", "composition": "Плов: рис девзира, чеснок, соль, мякоть говядины, морковь, масло растительное, лук репчатый, зира, жир бараний\nСалат ачик чучук: помидоры, лук красный, перец чили\nМикс зелени", "comment": "", "description": "Золотистый плов с нежной говядиной, ароматными специями и сочным салатом из спелых томатов,  пикантного лука и перча чили.", "new": false, "compShort": "Плов: Рис девзира, чеснок, мякоть говядины, морковь, лук, зира, жир бараний\nСалат ачик чучук: Помидоры, лук красный, перец чили\nМикс зелени", "commentShort": ""}, {"name": "Бифштекс из говядины\nс картофелем и яйцом", "composition": "Фарш из говядины, картофель бэби, яйцо.\nПодается с салатом из помидоров и красного лука.", "comment": "Фарш: \nфарш, бедро куриное, жир говяжий, соль/перец, лук репчатый, кинза, аджика сухая, сыр сулугуни.\nСоус: \nсливки, соус свит чили. \nУкрашение:\n микс зелень, черный перец", "description": "Нежный фарш из говядины с тянущимся сыром внутри, хрустящим картофелем, сочными томатами и под пикантным соусом свит чили.", "new": false, "compShort": "Фарш из говядины, картофель бэби, яйцо.\nПодается с салатом из помидоров и красного лука.", "commentShort": "Фарш:\nФарш, бедро куриное, жир говяжий, лук, кинза, аджика сухая, сыр сулугуни.\nСоус:\nСливки, соус свит чили.\nУкрашение:\nМикс зелень"}, {"name": "Паста с томленой говядиной под соусом демиглас,\nперечным соусом и сырным кремом", "composition": "Паккери (вид макарон), говядина мякоть отварная, бульон куриный, соус перечный, соус деми гляяс, крем сметанный, сыр пармезан, масло зеленое", "comment": "Соус Деми Гляс:\nготовится из говяжьих костей, лук шалот, порей и репчатый, морковь, корень петрушки, лаврового листа, чёрного и душистого перца, а также красного вина. \nКрем Сметанный:\nСметана, крем рикотта буко\nУкрашение:\n земля из маслин, зеленое масло, паприка красная копченая, пармезан, микро зелень", "description": "Нежная паста паккери с томленной говядиной, нежным сливочным соусом и воздушным сметанным кремом.", "new": false, "compShort": "Паккери (вид макарон), говядина мякоть отварная, бульон куриный, соус перечный, соус деми гляяс, крем сметанный, сыр пармезан, масло зеленое", "commentShort": "Соус Деми Гляс:\nГотовится из говяжьих костей, лук шалот, порей и репчатый, морковь, корень петрушки, лаврового листа, чёрного и душистого перца, а также красного вина.\nКрем Сметанный:\nСметана, крем рикотта буко\nУкрашение:\nЗемля из маслин, зеленое масло, паприка красная копченая, пармезан, микро зелень"}, {"name": "Паста с овощами, томленными в томатном соусе", "composition": "Паккери, соус томатный, баклажаны, чеснок, креветки,  перец чили, помидоры черри, бульон куриный, цукини, базилик зеленый, молоко кокосовое, ароматное масло роз тим чес, соль/перец, масло зеленое, масло оливковое, перец болгарский", "comment": "Соус томатный:\nтоматы в собственном соку, орегано, соль, сахар, масло оливковое", "description": "Паста с насыщенным томатным соусом, сочными баклажанами и томатами черри, нежными креветками и ароматным маслом.", "new": true, "compShort": "Паккери, соус томатный, баклажаны, чеснок, креветки, перец чили, помидоры черри, бульон куриный, цукини, базилик зеленый, молоко кокосовое, ароматное масло роз тим чес, масло зеленое, масло оливковое, перец болгарский", "commentShort": "Соус томатный:\nТоматы в собственном соку, орегано, сахар, масло оливковое"}]}, {"category": "ЧЕБУРЕКИ", "dishes": [{"name": "Чебурек со свино-говяжьим фаршем", "composition": "Тесто: вода,мука,соль,растительное масло. \nФарш: свиная лопатка, говядина, вода, соль, перец черный, лук репчатый, кинза, аджика красная мокрая.", "comment": "", "description": "Тонкое хрустящее тесто и нежная начинка — идеальное сочетание для истинного гурмана. Вы можете выбрать фарш из говядины, свинины, курицы или даже сыра — каждый вариант подарит вам новые вкусовые ощущения.", "new": false, "compShort": "Тесто: Вода, мука\nФарш: Свиная лопатка, говядина, вода, лук, кинза, аджика красная мокрая.", "commentShort": ""}, {"name": "Чебурек с бараниной", "composition": "Тесто на чебурек:\nмука пшеничная, вода, соль, масло растительное\nФарш:\nбаранина мякоть, лук репчатый, кинза, аджика, соль/перец, мята", "comment": "", "description": "", "new": true, "compShort": "Тесто на чебурек:\nМука пшеничная, вода\nФарш:\nБаранина мякоть, лук, кинза, аджика, мята", "commentShort": ""}, {"name": "Чебурек с курицей", "composition": "Тесто: вода,мука,соль,растительное масло. \nФарш: бедро куриное, жир говяжий, лук репчатый, кинза, соль/перец, аджика сухая, аджика красная мокрая", "comment": "", "description": "", "new": false, "compShort": "Тесто: Вода, мука\nФарш: Бедро куриное, жир говяжий, лук, кинза, аджика сухая, аджика красная мокрая", "commentShort": ""}, {"name": "Чебурек с сыром", "composition": "Тесто: вода,мука,соль,растительное масло.\nНачинка: сыр брынза + сулугуни.", "comment": "", "description": "", "new": false, "compShort": "Тесто: Вода, мука\nНачинка: Сыр брынза + сулугуни.", "commentShort": ""}]}, {"category": "МАНГАЛ", "dishes": [{"name": "Люля из куриного филе", "composition": "Фарш люля куриный, лук маринованный, лаваш, микс зелени", "comment": "Фарш: \nбедро куриное, жир говяжий, лук репчатый, кинза, соль/перец, аджика сухая, аджика красная мокрая.", "description": "Нежное куриное мясо и ароматная говядина, смешанные с большим количеством лука и зелени, создают неповторимый вкус и аромат.", "new": false, "compShort": "Фарш люля куриный, лук маринованный, лаваш, микс зелени", "commentShort": "Фарш:\nБедро куриное, жир говяжий, лук, кинза, аджика сухая, аджика красная мокрая."}, {"name": "Люля из говядины", "composition": "Фарш из говядины, лук маринованный, микс зелени, лаваш", "comment": "Фарш: \nфарш из говядины, бедро куриное, жир говяжий, соль/перец, лук репчатый, кинза, аджика сухая.", "description": "", "new": false, "compShort": "Фарш из говядины, лук маринованный, микс зелени, лаваш", "commentShort": "Фарш:\nФарш из говядины, бедро куриное, жир говяжий, лук, кинза, аджика сухая."}, {"name": "Шашлык из курицы", "composition": "Куриное бедро, лаваш, микс зелени, лук маринованный", "comment": "Маринад: \nбедро куриное, лук репчатый, соль/перец, аджика сухая, газ.вода, сок лимона, уксус, масло растительное.", "description": "Нежное мясо, приправленное солью, перцем и маринованным луком, готовится на углях и приобретает неповторимый вкус и аромат.\n Лаваш служит отличным дополнением к блюду, делая его сытным и вкусным.", "new": false, "compShort": "Куриное бедро, лаваш, микс зелени, лук маринованный", "commentShort": "Маринад:\nБедро куриное, лук, аджика сухая, газ.вода, сок лимона, уксус"}, {"name": "Шашлык из мякоти баранины", "composition": "Мякоть баранины в маринаде, лук маринованный, микс зелени, лаваш", "comment": "Маринад:\nмякоть баранины, лук репчатый, паприка, хмели сунели, соль/перец, аджика сухая, газ вода, мята, масло растительное, лимон", "description": "", "new": true, "compShort": "Мякоть баранины в маринаде, лук маринованный, микс зелени, лаваш", "commentShort": "Маринад:\nМякоть баранины, лук, паприка, хмели сунели, аджика сухая, газ вода, мята, лимон"}, {"name": "Шашлык из свиной шеи", "composition": "Свиная шея, лаваш, микс зелени, лук маринованный", "comment": "Маринад: \nсвиная шея, лук репчатый, соль/перец, аджика сухая, газ.вода, сок лимона, уксус, масло растительное.", "description": "", "new": false, "compShort": "Свиная шея, лаваш, микс зелени, лук маринованный", "commentShort": "Маринад:\nСвиная шея, лук, аджика сухая, газ.вода, сок лимона, уксус"}, {"name": "Креветки на мангале", "composition": "Креветки, соль/перец, растительное масло\nЛаваш, микс зелени", "comment": "", "description": "Аппетитные креветки обжаренные до золотистой корочки на мангале, которые подаются с хрустящим лавашом и ароматной зеленью.", "new": false, "compShort": "Креветки\nЛаваш, микс зелени", "commentShort": ""}, {"name": "Стейк из лосося", "composition": "Стейк лосося, лимон, лаваш, микс зелени.", "comment": "Маринад:\n соль, масло растительное, сок лимона", "description": "Нежный стейк  лосося обжаривается до золотистой корочки, сохраняя свою сочность внутри. Подается с миксом сочной зелени и лимоном", "new": false, "compShort": "Стейк лосося, лимон, лаваш, микс зелени.", "commentShort": "Маринад:\nСок лимона"}]}, {"category": "ГАРНИРЫ", "dishes": [{"name": "Картофель фри", "composition": "Картофель фри, соль", "comment": "", "description": "Нарезанный брусочками или пластинками картофель, жаренный во фритюре", "new": false, "compShort": "Картофель фри", "commentShort": ""}, {"name": "Картофельное пюре", "composition": "Картофель, соль, молоко, масло сливочное.", "comment": "", "description": "Измельченный отварной картофель, с добавлением сливочного масла, молока, яиц или сливок.", "new": false, "compShort": "Картофель, молоко, масло сливочное.", "commentShort": ""}, {"name": "Картофель по-домашнему", "composition": "Картофель ,масло растительное, соль", "comment": "", "description": "Обжаренный на растительном масле до золотистой корочки картофель, станет отличным гарниром к мясу или рыбе.", "new": false, "compShort": "Картофель", "commentShort": ""}, {"name": "Картофель на мангале", "composition": "Картофель, масло растительное, соль/перец", "comment": "", "description": "Нежный картофель, приправленный солью и растительным маслом, приобретает неповторимый вкус и аромат, благодаря дымку от костра.", "new": false, "compShort": "Картофель", "commentShort": ""}, {"name": "Овощи гриль", "composition": "Молодой картофель, кабачок, баклажан, шампиньон, красный лук, болгарский перец", "comment": "Украшение: \nкинза", "description": "Овощи гриль — это идеальное сочетание свежести, вкуса и пользы. Молодой картофель, кабачок, баклажан, шампиньоны, красный лук и болгарский перец, приготовленные на гриле, станут прекрасным гарниром к мясу или самостоятельным блюдом.", "new": false, "compShort": "Молодой картофель, кабачок, баклажан, шампиньон, красный лук, болгарский перец", "commentShort": "Украшение:\nКинза"}]}, {"category": "ХАЧАПУРИ", "dishes": [{"name": "Ачма", "composition": "Тесто на хинкали, \nсоус бешамель (масло сливочное, масло растительное, мука пшеничная, молоко, уцхо сунели, соль).\nСыр брынза, сыр сулугуни, масло сливочное.", "comment": "Украшение: \nсыр пармезан, микс зелени (укроп, петрушка, кинза, базилик).", "description": "Традиционное блюдо, в основе которого нежные слои теста, пропитанные сливочным соусом бешамель в сочетании с тянущимся сыром брынза и сулугуни и под ароматным сыром пармезан.", "new": true, "compShort": "Тесто на хинкали\nСоус бешамель (масло сливочное, мука пшеничная, молоко, уцхо сунели, соль).\nСыр брынза, сыр сулугуни, масло сливочное.", "commentShort": "Украшение:\nСыр пармезан, микс зелени (укроп, петрушка, кинза, базилик)."}, {"name": "Хачапури по-имеретински", "composition": "Тесто: мука пшеничная, дрожи, соль, сахар, масло растительное, яйцо, вода\nСыр брынза+сулугуни", "comment": "", "description": "Это традиционное грузинское блюдо состоит из тонкого теста, приготовленного из муки, дрожжей, соли, сахара и растительного масла, а также начинки из сыра брынзы или сулугуни.", "new": false, "compShort": "Тесто: Мука пшеничная, дрожи, сахар, яйцо, вода\nСыр брынза+сулугуни", "commentShort": ""}, {"name": "Хачапури по-аджарски", "composition": "Тесто: мука, дрожи, соль, сахар, масло растительное, яйцо, вода\nСыр моцарелла+сулугуни, яйцо, масло сливочное, черный молотый перец.", "comment": "", "description": "Хачапури по-аджарски — это настоящее произведение искусства грузинской кухни. Это блюдо состоит из нежного теста, приготовленного из муки, дрожжей, соли, сахара и растительного масла, а также начинки из сыра брынзы или сулугуни и сливочного масла.", "new": false, "compShort": "Тесто: Мука, дрожи, сахар, яйцо, вода\nСыр моцарелла+сулугуни, яйцо, масло сливочное, черный молотый перец.", "commentShort": ""}, {"name": "Хачапури по-аджарски с зеленью", "composition": "Тесто: мука, дрожи, соль, сахар, масло растительное, яйцо, вода\nСыр брынза+сулугуни, яйцо, масло сливочное, микс зелени (укроп, петрушка, кинза, базилик)", "comment": "", "description": "Хачапури по-аджарски с зеленью — это ароматное и сочное грузинское блюдо, которое непременно порадует вас своим вкусом и внешним видом. Нежное тесто, тающее во рту, и расплавленный сыр сулугуни создают неповторимый вкусовой букет.", "new": false, "compShort": "Тесто: Мука, дрожи, сахар, яйцо, вода\nСыр брынза+сулугуни, яйцо, масло сливочное, микс зелени (укроп, петрушка, кинза, базилик)", "commentShort": ""}, {"name": "Хачапури с куриным филе и сыром", "composition": "Тесто: мука, дрожи, соль, сахар, масло растительное, яйцо, вода\nСыр брынза + сулугуни, бедро куриное, микс зелени", "comment": "", "description": "Хачапури представляет собой пышную лепёшку из тонкого теста, наполненную ароматным куриным филе, сыром и пряными травами. Золотистая корочка и аппетитный аромат мгновенно пробуждают аппетит.", "new": false, "compShort": "Тесто: Мука, дрожи, сахар, яйцо, вода\nСыр брынза + сулугуни, бедро куриное, микс зелени", "commentShort": ""}, {"name": "Хачапури с беконом и помидорами", "composition": "Тесто: мука, дрожи, соль, сахар, масло растительное, яйцо, вода\nСыр брынза + сулугуни, бекон, помидоры, микс зелени.", "comment": "", "description": "Хачапури с беконом и помидорами — это ароматное и сытное блюдо, которое сочетает в себе хрустящий бекон, сочные томаты и нежный  сыр", "new": false, "compShort": "Тесто: Мука, дрожи, сахар, яйцо, вода\nСыр брынза + сулугуни, бекон, помидоры, микс зелени.", "commentShort": ""}, {"name": "Хачапури с грибами и копчёным сыром", "composition": "Тесто: мука, дрожи, соль, сахар, масло растительное, яйцо, вода Сулугуни+брынза, грибы шампиньоны, лук репчатый, бульон куриный, сливки 22%, яйцо", "comment": "Украшение:\n копченый сулугуни, лук зеленый, микс зелени, масло трюфельное.", "description": "Хачапури с грибами и копчёным сыром — это изысканное грузинское блюдо, которое поражает своей оригинальностью и неповторимым вкусом. Сочетание ароматных грибов, нежного копчёного сыра и воздушного теста создаёт неповторимый вкус", "new": false, "compShort": "Тесто: Мука, дрожи, сахар, яйцо, вода Сулугуни+брынза, грибы шампиньоны, лук, бульон куриный, сливки 22%, яйцо", "commentShort": "Украшение:\nКопченый сулугуни, лук зеленый, микс зелени, масло трюфельное."}, {"name": "Хачапури с лососем и яйцом пашот", "composition": "Тесто: мука, дрожи, соль, сахар, масло растительное, яйцо, вода\n Сыр брынза+сулугуни, филе форели, яйцо пашот, сыр сулугуни копченый, крем рикотта буко, масло зеленое, паприка копченая, лук зеленый, соус чимичури", "comment": "Крем рикотта буко:\nСыр творожный креметто, сыр рикотта\nУкрашение: \nчерный кунжут, зеленое масло, микро зелень, зеленый лук", "description": "Золотистая корочка хрустящего теста, наполненная ароматным сыром и кусочками нежного лосося, создаёт неповторимый вкусовой букет.\nЯйцо пашот, сваренное в специальном мешочке из белка, придаёт блюду особую изысканность и элегантность", "new": false, "compShort": "Тесто: Мука, дрожи, сахар, яйцо, вода\nСыр брынза+сулугуни, филе форели, яйцо пашот, сыр сулугуни копченый, крем рикотта буко, масло зеленое, паприка копченая, лук зеленый, соус чимичури", "commentShort": "Крем рикотта буко:\nСыр творожный креметто, сыр рикотта\nУкрашение:\nЧерный кунжут, зеленое масло, микро зелень, зеленый лук"}, {"name": "Хачапури с креветками и пряным васаби", "composition": "Тесто на хачапури, сыр брынза и сулугуни, соус том ям, соль/перец, помидоры, лук красный, креветки, васаби сладкий, микс зелени, масло растительное", "comment": "Тесто:\nмука, дрожи, соль, сахар, масло растительное, яйцо, вода\n\nСоус том ям:\nпаста том ям, молоко кокосовое, соль/перец, бульон куриный\n\nВасаби сладкий:\nсок лимона, молоко сгущеное, майонез, васаби", "description": "Нежное тесто с разнообразием грузинских сыров, сочной креветки, пикантным соусом том ям и васаби.", "new": false, "compShort": "Тесто на хачапури, сыр брынза и сулугуни, соус том ям, помидоры, лук красный, креветки, васаби сладкий, микс зелени", "commentShort": "Тесто:\nМука, дрожи, сахар, яйцо, вода\nСоус том ям:\nПаста том ям, молоко кокосовое, бульон куриный\nВасаби сладкий:\nСок лимона, молоко сгущеное, майонез, васаби"}, {"name": "Хачапури по царски", "composition": "Тесто: мука пшеничная, дрожи, соль, сахар, масло растительное, яйцо, вода\nСыр брынза+сулугуни внутри и сверху сыр сулугуни.", "comment": "", "description": "Это традиционный хачапури приготовленный из воздушного теста, а также начинки из нежного сыра. И украшенный ароматным сулугуни.", "new": true, "compShort": "Тесто: Мука пшеничная, дрожи, сахар, яйцо, вода\nСыр брынза+сулугуни внутри и сверху сыр сулугуни.", "commentShort": ""}, {"name": "Хачапури на шампуре", "composition": "Тесто слоеное, сыр брынза+сулугуни, микс зелени.", "comment": "", "description": "Нежное слоёное тесто, пропитанное ароматом зелени и специй, идеально сочетается с сочной ветчиной, сыром брынзой или сулугуни, свежими помидорами и миксом зелени.", "new": false, "compShort": "Тесто слоеное, сыр брынза+сулугуни, микс зелени.", "commentShort": ""}, {"name": "Пеновани", "composition": "Слоенное тесто, сыр брынза+сулугуни, яйцо", "comment": "", "description": "Пеновани — это традиционное грузинское блюдо, представляющее собой хачапури из слоёного бездрожжевого теста с начинкой из сулугуни и сыра брынзы", "new": false, "compShort": "Слоенное тесто, сыр брынза+сулугуни, яйцо", "commentShort": ""}, {"name": "Домашний пирог с яйцом и зелёным луком", "composition": "Начинка на пирог с яйцом, тесто на хачапури, мука пшеничная, яйцо", "comment": "Начинка на пирог: \nяйцо,, майонез, лук зеленый, сыр брынза+сулугуни, соль/перец\n\nТесто на хачапури: \nдрожжи, мука пшеничная, соль, сахар, масло растительное, яйцо, вода", "description": "Воздушное и хрустящее тесто с нежным яйцом, ароматным луком и тянущимся сыром", "new": false, "compShort": "Начинка на пирог с яйцом, тесто на хачапури, мука пшеничная, яйцо", "commentShort": "Начинка на пирог:\nЯйцо, майонез, лук зеленый, сыр брынза+сулугуни\nТесто на хачапури:\nДрожжи, мука пшеничная, сахар, яйцо, вода"}, {"name": "Кутаб с картофелем", "composition": "Тесто: мука пшеничная, вода, соль, сахар, масло растительное, яйцо\n\n Начинка: картофель отварной, сыр брынза+сулугуни, масло растительное, масло сливочное, лук репчатый", "comment": "", "description": "Тонкое тесто, картофельное пюре, сыр брынза или сулугуни, а также репчатый лук создают неповторимый вкус этого блюда. Нежное пюре картофеля, смешанное с расплавленным сыром и дополненное ароматом жареного лука, подарит вам незабываемые вкусовые ощущения.", "new": false, "compShort": "Тесто: Мука пшеничная, вода, сахар, яйцо\nНачинка: Картофель отварной, сыр брынза+сулугуни, масло сливочное, лук", "commentShort": ""}, {"name": "Теплый пури с домашним маслом", "composition": "", "comment": "Подается с домашним масло, копченой сметаной", "description": "Хрустящие,нежные,согревающие лепешки, которые подойдут на закуску  любому блюду. Ароматное масло идеально его дополняет.", "new": false, "compShort": "", "commentShort": "Подается с домашним масло, копченой сметаной"}]}, {"category": "ДЕСЕРТЫ", "dishes": [{"name": "Морковный торт", "composition": "Бисквит: орех грецкий, морковь, мука пшеничная, разрыхлитель, соль, сода, корица, яйцо, сахар, масло растительное\n Крем: сыр творожный креметто, морковь, сахарная пудра. \nУкрашение: абрикосовая косточка", "comment": "Украшение: \nмята, сахарная пудра", "description": "Нежный бисквит, приготовленный из моркови, грецких орехов, муки.\nСоус из кокосового молока, свежего морковного сока, сливочного масла и сахара придаёт торту особую изысканность. Абрикосовая косточка добавляет нотку свежести и экзотики.", "new": false, "compShort": "Бисквит: Орех грецкий, морковь, мука пшеничная, разрыхлитель, сода, корица, яйцо, сахар\nКрем: Сыр творожный креметто, морковь, сахарная пудра.\nУкрашение: Абрикосовая косточка", "commentShort": "Украшение:\nМята, сахарная пудра"}, {"name": "Томленная груша с мороженым", "composition": "Груша томленая, сок вишня, печенье юбилейное, мороженое ванильное, голубика, сахар коричневый, мята", "comment": "", "description": "Нежный десерт с томленной грушей, карамелизированной до золотистой корочки в сочетании с добавлением ванильного мороженого.", "new": true, "compShort": "Груша томленая, сок вишня, печенье юбилейное, мороженое ванильное, голубика, сахар коричневый, мята", "commentShort": ""}, {"name": "Сливовый пирог с мороженым", "composition": "Тесто на пирог (мука пшеничная, сметана, масло сливочное, разрыхлитель, сахар, слива свежая) мороженое ванильное, сахарная пудра, мята", "comment": "", "description": "Десерт в основе которого нежное тесто в сочетании с сочной сливой, кторая придаёт легкую кислинку.", "new": true, "compShort": "Тесто на пирог (мука пшеничная, сметана, масло сливочное, разрыхлитель, сахар, слива свежая) мороженое ванильное, сахарная пудра, мята", "commentShort": ""}, {"name": "Панна котта на кокосовом молоке", "composition": "Панна котта:\nмолоко кокосовое, сахар, агар-агар, вода.\nКокосовая стружка, клубничное пюре, кукурузный крахмал, орех грецкий", "comment": "", "description": "Легкий и воздушный десерт, сочетающий в себе нежность кокосового молока и кокосовой стружки, подающийся на сочной подушке из клубничного пюре.", "new": true, "compShort": "Панна котта:\nМолоко кокосовое, сахар, агар-агар, вода.\nКокосовая стружка, клубничное пюре, кукурузный крахмал, орех грецкий", "commentShort": ""}, {"name": "Шоколадные хинкали с манго\nи нутеллой", "composition": "Тесто на хинкали шоколадное, фарш хинкали сладкий, соус нутелла", "comment": "Тесто на хинкали шоколадное: \nмука, вода, соль, сахар, какао порошок, масло растительное, яйцо\nФарш хинкали сладкий: \nсыр творожный, манго в сиропе, сливки 22%, сироп соленая карамель, шоколад тёмный\nСоус нутелла: \nпаста нутелла, сливки 22%\nУкрашение: золотой кандурин", "description": "Шоколадные хинкали с ярким и сочными манго внутри в сочетании с ореховой нутеллой", "new": false, "compShort": "Тесто на хинкали шоколадное, фарш хинкали сладкий, соус нутелла", "commentShort": "Тесто на хинкали шоколадное:\nМука, вода, сахар, какао порошок, яйцо\nФарш хинкали сладкий:\nСыр творожный, манго в сиропе, сливки 22%, сироп соленая карамель, шоколад тёмный\nСоус нутелла:\nПаста нутелла, сливки 22%\nУкрашение: Золотой кандурин"}, {"name": "Шоколадный фондан с мороженым", "composition": "Фондан:\nтемный шоколад, масло сливочное, яйцо, сахар, кукурузный крахмал\nСоус Англез:\nяйцо, сахар, сливки 22%.\nМороженое ванильное, клубника", "comment": "", "description": "Насыщенный шоколадный десерт в сочетании со сливочным соусом и ароматным ванильным мороженым.", "new": true, "compShort": "Фондан:\nТемный шоколад, масло сливочное, яйцо, сахар, кукурузный крахмал\nСоус Англез:\nЯйцо, сахар, сливки 22%.\nМороженое ванильное, клубника", "commentShort": ""}, {"name": "Мороженое", "composition": "Ванильное и шоколадное", "comment": "", "description": "", "new": false, "compShort": "Ванильное и шоколадное", "commentShort": ""}]}];
+
+/* ---------- persistence (works in Claude artifact, browser, or memory) ---------- */
+const Store = (()=>{
+  let mem = {};
+  const hasWS = typeof window!=='undefined' && window.storage && window.storage.get;
+  const hasLS = (()=>{try{const k='__t';localStorage.setItem(k,'1');localStorage.removeItem(k);return true}catch(e){return false}})();
+  async function get(key,def){
+    try{
+      if(hasWS){const r=await window.storage.get(key);return r&&r.value!=null?JSON.parse(r.value):def}
+      if(hasLS){const r=localStorage.getItem(key);return r!=null?JSON.parse(r):def}
+    }catch(e){}
+    return (key in mem)?mem[key]:def;
+  }
+  async function set(key,val){
+    const v=JSON.stringify(val);
+    try{
+      if(hasWS){await window.storage.set(key,v);return}
+      if(hasLS){localStorage.setItem(key,v);return}
+    }catch(e){}
+    mem[key]=val;
+  }
+  return {get,set};
+})();
+
+/* ---------- build flat dish list with ids ---------- */
+const DISHES=[];
+MENU.forEach(cat=>cat.dishes.forEach((d,i)=>{
+  DISHES.push({...d, category:cat.category, id:cat.category+'#'+i,
+    info:(!d.composition && !d.description)});
+}));
+const TOTAL = DISHES.filter(d=>!d.info).length;
+let learned = new Set();
+
+/* ---------- state ---------- */
+let mode='cards';
+let filterCat='__all', onlyNew=false, onlyUnlearned=false;
+let deck=[], deckIdx=0, flipped=false;
+let brief=true;
+function getComp(d){return brief?(d.compShort!=null&&d.compShort!==''?d.compShort:d.composition):d.composition;}
+function getComm(d){return brief?(d.commentShort!=null&&d.commentShort!==''?d.commentShort:d.comment):d.comment;}
+function syncBriefChips(){
+  ['f-brief','f-brief2'].forEach(id=>{const e=document.getElementById(id);if(e){e.classList.toggle('on',brief);e.textContent=brief?'✂️ Кратко':'📋 Полностью';}});
+}
+function setBrief(v){brief=v;syncBriefChips();Store.set('menu_brief_v1',brief);if(mode==='cards')renderCard();if(mode==='list')renderList();}
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a;}
+function updateProgress(){
+  const n=[...learned].filter(id=>{const d=DISHES.find(x=>x.id===id);return d&&!d.info}).length;
+  $('#pbar').style.width=(TOTAL?n/TOTAL*100:0)+'%';
+  $('#plbl').textContent=n+' / '+TOTAL;
+}
+
+/* ---------- CARDS ---------- */
+function buildCatFilter(){
+  const sel=$('#cat-filter');
+  sel.innerHTML='<option value="__all">Все категории ('+DISHES.length+')</option>';
+  MENU.forEach(c=>{sel.innerHTML+='<option value="'+c.category+'">'+c.category+' ('+c.dishes.length+')</option>';});
+}
+function rebuildDeck(keepPos){
+  let list=DISHES.filter(d=>!d.info);
+  if(filterCat!=='__all') list=list.filter(d=>d.category===filterCat);
+  if(onlyNew) list=list.filter(d=>d.new);
+  if(onlyUnlearned) list=list.filter(d=>!learned.has(d.id));
+  deck=list;
+  if(!keepPos){deckIdx=0;flipped=false;}
+  if(deckIdx>=deck.length) deckIdx=Math.max(0,deck.length-1);
+  renderCard();
+}
+function renderCard(){
+  const card=$('#card');
+  if(!deck.length){
+    $('#counter').textContent='0 / 0';
+    card.classList.add('hidden');
+    if(!$('#empty-cards')){
+      const e=el('div','empty','Нет блюд под эти фильтры. Сними «Невыученные» или «Только новые».');e.id='empty-cards';
+      $('.scene').appendChild(e);
+    }
+    return;
+  }
+  const ex=$('#empty-cards');if(ex)ex.remove();
+  card.classList.remove('hidden');
+  const d=deck[deckIdx];
+  flipped=false;card.classList.remove('flip');
+  $('#counter').textContent=(deckIdx+1)+' / '+deck.length;
+  $('#c-cat').textContent=d.category; $('#b-cat').textContent=d.category;
+  $('#c-name').textContent=d.name.replace(/\s+/g,' ').trim();
+  $('#c-new').classList.toggle('hidden',!d.new);
+  $('#b-new').classList.toggle('hidden',!d.new);
+  card.classList.toggle('is-learned',learned.has(d.id));
+  // back
+  const b=$('#back-body');b.innerHTML='';
+  b.appendChild(el('p','back-name',d.name.replace(/\s+/g,' ').trim()));
+  if(d.composition) b.appendChild(sec('Состав',getComp(d)));
+  if(d.comment) b.appendChild(sec('Подача · соусы · нюансы',getComm(d)));
+  if(d.description) b.appendChild(sec('Как описать гостю',d.description,'desc'));
+  // learn button
+  const lb=$('#learn');const done=learned.has(d.id);
+  lb.classList.toggle('done',done);
+  lb.textContent=done?'✓ Выучено — снять':'✓ Выучил';
+}
+function sec(title,text,extra){
+  const s=el('div','sec'+(extra?' '+extra:''));
+  s.appendChild(el('h3',null,title));
+  s.appendChild(el('p',null,text));
+  return s;
+}
+function flip(){flipped=!flipped;$('#card').classList.toggle('flip',flipped);}
+function move(step){
+  if(!deck.length)return;
+  deckIdx=(deckIdx+step+deck.length)%deck.length;
+  renderCard();
+}
+async function toggleLearned(){
+  if(!deck.length)return;
+  const id=deck[deckIdx].id;
+  if(learned.has(id))learned.delete(id);else learned.add(id);
+  await Store.set('menu_learned_v1',[...learned]);
+  updateProgress();renderCard();
+}
+
+/* ---------- LIST ---------- */
+function renderList(){
+  const q=$('#search').value.trim().toLowerCase();
+  const out=$('#list-out');out.innerHTML='';
+  let any=false;
+  MENU.forEach(cat=>{
+    const dishes=cat.dishes.map((d,i)=>({...d,id:cat.category+'#'+i,category:cat.category}))
+      .filter(d=>{
+        if(!q)return true;
+        return (d.name+' '+d.composition+' '+d.comment+' '+d.description).toLowerCase().includes(q);
+      });
+    if(!dishes.length)return; any=true;
+    const learnedN=dishes.filter(d=>learned.has(d.id)).length;
+    const block=el('div','cat-block');
+    const head=el('div','cat-head');
+    head.appendChild(el('h3',null,cat.category));
+    const mini=el('div','mini');mini.appendChild(el('span',null,'')); 
+    mini.firstChild.style.width=(dishes.length?learnedN/dishes.length*100:0)+'%';
+    head.appendChild(mini);
+    head.appendChild(el('span','meta',learnedN+'/'+dishes.length));
+    block.appendChild(head);
+    dishes.forEach(d=>{
+      const row=el('div','dish'+(q?' open':''));
+      const dh=el('div','dish-head');
+      const chk=el('div','check'+(learned.has(d.id)?' on':''),learned.has(d.id)?'✓':'');
+      chk.onclick=async e=>{e.stopPropagation();
+        if(learned.has(d.id))learned.delete(d.id);else learned.add(d.id);
+        await Store.set('menu_learned_v1',[...learned]);updateProgress();renderList();
+      };
+      const title=el('div','dish-title',d.name.replace(/\s+/g,' ').trim()+(d.new?'<span class="n">NEW</span>':''));
+      dh.appendChild(chk);dh.appendChild(title);dh.appendChild(el('span','arrow','▶'));
+      dh.onclick=()=>row.classList.toggle('open');
+      row.appendChild(dh);
+      const body=el('div','dish-body');
+      if(d.composition)body.appendChild(sec('Состав',getComp(d)));
+      if(d.comment)body.appendChild(sec('Подача · соусы · нюансы',getComm(d)));
+      if(d.description)body.appendChild(sec('Как описать гостю',d.description,'desc'));
+      if(!d.composition&&!d.comment&&!d.description)body.appendChild(el('p',null,'—'));
+      row.appendChild(body);
+      block.appendChild(row);
+    });
+    out.appendChild(block);
+  });
+  if(!any)out.appendChild(el('div','empty','Ничего не найдено.'));
+}
+
+/* ---------- QUIZ ---------- */
+let quiz={qs:[],idx:0,score:0,wrong:[]};
+function quizStart(){
+  const out=$('#quiz-out');
+  out.innerHTML=`
+   <div class="quiz-start">
+     <h2>Проверь себя</h2>
+     <p>10 вопросов: угадай категорию, блюдо по описанию или по составу. Ответы сразу.</p>
+     <div class="field-lbl">Категория</div>
+     <select id="q-cat" style="width:100%"></select>
+     <div class="field-lbl" style="margin-top:16px">Что берём</div>
+     <div style="display:flex;gap:8px;flex-wrap:wrap">
+       <span class="chip on" id="q-scope-all">Все блюда</span>
+       <span class="chip" id="q-scope-new">Только новые ⭐</span>
+       <span class="chip" id="q-scope-unl">Невыученные</span>
+     </div>
+     <button class="big-btn" id="q-go">Начать тест →</button>
+   </div>`;
+  const sel=$('#q-cat');
+  sel.innerHTML='<option value="__all">Все категории</option>';
+  MENU.forEach(c=>sel.innerHTML+='<option value="'+c.category+'">'+c.category+'</option>');
+  let scope='all';
+  $('#q-scope-all').onclick=()=>setScope('all');
+  $('#q-scope-new').onclick=()=>setScope('new');
+  $('#q-scope-unl').onclick=()=>setScope('unl');
+  function setScope(s){scope=s;['all','new','unl'].forEach(k=>$('#q-scope-'+k).classList.toggle('on',k===s));}
+  $('#q-go').onclick=()=>buildQuiz(sel.value,scope);
+}
+function buildQuiz(cat,scope){
+  let pool=DISHES.filter(d=>!d.info);
+  if(cat!=='__all')pool=pool.filter(d=>d.category===cat);
+  if(scope==='new')pool=pool.filter(d=>d.new);
+  if(scope==='unl')pool=pool.filter(d=>!learned.has(d.id));
+  if(pool.length<4){
+    $('#quiz-out').innerHTML='<div class="empty">Мало блюд для теста под эти условия (нужно минимум 4). Выбери шире.</div>'
+      +'<button class="ghost-btn" id="q-back" style="display:block;margin:14px auto">← Назад</button>';
+    $('#q-back').onclick=quizStart;return;
+  }
+  const picks=shuffle(pool).slice(0,Math.min(10,pool.length));
+  quiz={qs:picks.map(d=>makeQ(d,pool)),idx:0,score:0,wrong:[]};
+  renderQ();
+}
+function makeQ(d,pool){
+  const types=[];
+  types.push('cat');
+  if(d.description)types.push('desc');
+  if(d.composition)types.push('comp');
+  const type=types[Math.random()*types.length|0];
+  if(type==='cat'){
+    const cats=[...new Set(MENU.map(c=>c.category))];
+    const opts=shuffle([d.category,...shuffle(cats.filter(c=>c!==d.category)).slice(0,3)]);
+    return {kind:'Категория',text:'К какому разделу меню относится:',quote:d.name.replace(/\s+/g,' ').trim(),opts,answer:d.category,dish:d};
+  }
+  // desc or comp -> guess dish name
+  const distract=shuffle(pool.filter(x=>x.id!==d.id&&x.category===d.category));
+  let pd=distract.slice(0,3);
+  if(pd.length<3)pd=pd.concat(shuffle(pool.filter(x=>x.id!==d.id&&!pd.includes(x))).slice(0,3-pd.length));
+  const names=x=>x.name.replace(/\s+/g,' ').trim();
+  const opts=shuffle([names(d),...pd.map(names)]);
+  if(type==='desc')
+    return {kind:'Какое это блюдо?',text:'Гостю описали блюдо так:',quote:'«'+d.description.replace(/\s+/g,' ').trim()+'»',opts,answer:names(d),dish:d};
+  return {kind:'Какое это блюдо?',text:'В состав входит:',quote:getComp(d).replace(/\s+/g,' ').trim(),opts,answer:names(d),dish:d};
+}
+function renderQ(){
+  const q=quiz.qs[quiz.idx];const out=$('#quiz-out');
+  out.innerHTML=`
+    <div class="qbar"><span style="width:${quiz.idx/quiz.qs.length*100}%"></span></div>
+    <div style="text-align:center;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:12px">
+      Вопрос ${quiz.idx+1} из ${quiz.qs.length} · очки: ${quiz.score}</div>
+    <div class="q-card">
+      <div class="q-kind">${q.kind}</div>
+      <div class="q-text">${q.text}<span class="quote">${q.quote}</span></div>
+      <div class="opts" id="opts"></div>
+      <button class="q-next" id="q-next">Дальше →</button>
+    </div>`;
+  const wrap=$('#opts');
+  q.opts.forEach(o=>{
+    const b=el('button','opt',o);
+    b.onclick=()=>{
+      if(b.disabled)return;
+      [...wrap.children].forEach(x=>x.disabled=true);
+      if(o===q.answer){b.classList.add('correct');quiz.score++;}
+      else{b.classList.add('wrong');quiz.wrong.push(q);
+        [...wrap.children].find(x=>x.textContent===q.answer).classList.add('correct');}
+      $('#q-next').classList.add('show');
+    };
+    wrap.appendChild(b);
+  });
+  $('#q-next').textContent=quiz.idx+1<quiz.qs.length?'Дальше →':'Итог';
+  $('#q-next').onclick=()=>{quiz.idx++;quiz.idx<quiz.qs.length?renderQ():quizResult();};
+}
+function quizResult(){
+  const s=quiz.score,n=quiz.qs.length,pct=s/n;
+  const msg=pct===1?'Идеально! Ты знаешь этот раздел.':pct>=.7?'Хорошо! Пара блюд ещё требует повторения.':pct>=.4?'Неплохой старт — повтори карточки и попробуй снова.':'Есть над чем поработать. Пройди карточки этого раздела.';
+  const out=$('#quiz-out');
+  out.innerHTML=`<div class="result">
+     <div class="score">${s}<span style="font-size:28px;color:var(--muted)">/${n}</span></div>
+     <div class="msg">${msg}</div>
+     <button class="big-btn" id="q-again" style="margin-top:0">Ещё раз</button>
+     <button class="ghost-btn" id="q-menu" style="width:100%;margin-top:10px">Выбрать другой раздел</button>
+   </div>`;
+  $('#q-again').onclick=()=>buildQuiz(lastCat,lastScope);
+  $('#q-menu').onclick=quizStart;
+}
+let lastCat='__all',lastScope='all';
+const _bq=buildQuiz;buildQuiz=(c,s)=>{lastCat=c;lastScope=s;_bq(c,s);};
+
+/* ---------- mode switching ---------- */
+function setMode(m){
+  mode=m;
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));
+  $('#mode-cards').classList.toggle('hidden',m!=='cards');
+  $('#mode-list').classList.toggle('hidden',m!=='list');
+  $('#mode-quiz').classList.toggle('hidden',m!=='quiz');
+  if(m==='list')renderList();
+  if(m==='quiz')quizStart();
+  if(m==='cards')renderCard();
+}
+
+/* ---------- wire up ---------- */
+function initEvents(){
+  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+  $('#card').onclick=e=>{if(e.target.closest('.back-body')&&window.getSelection().toString())return;flip();};
+  $('#prev').onclick=()=>move(-1);
+  $('#next').onclick=()=>move(1);
+  $('#learn').onclick=toggleLearned;
+  $('#cat-filter').onchange=e=>{filterCat=e.target.value;rebuildDeck();};
+  $('#f-new').onclick=()=>{onlyNew=!onlyNew;$('#f-new').classList.toggle('on',onlyNew);rebuildDeck();};
+  $('#f-unlearned').onclick=()=>{onlyUnlearned=!onlyUnlearned;$('#f-unlearned').classList.toggle('on',onlyUnlearned);rebuildDeck();};
+  $('#shuffle').onclick=()=>{deck=shuffle(deck);deckIdx=0;renderCard();};
+  $('#f-brief').onclick=()=>setBrief(!brief);
+  $('#f-brief2').onclick=()=>setBrief(!brief);
+  $('#search').oninput=renderList;
+  // keyboard
+  document.addEventListener('keydown',e=>{
+    if(mode!=='cards')return;
+    if(e.key==='ArrowRight')move(1);
+    else if(e.key==='ArrowLeft')move(-1);
+    else if(e.key===' '){e.preventDefault();flip();}
+  });
+  // swipe
+  let x0=null,y0=null;
+  const scene=$('.scene');
+  scene.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY;},{passive:true});
+  scene.addEventListener('touchend',e=>{
+    if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;
+    if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.4){move(dx<0?1:-1);}
+    x0=null;
+  },{passive:true});
+}
+
+/* ---------- boot ---------- */
+(async function(){
+  buildCatFilter();
+  initEvents();
+  const saved=await Store.get('menu_learned_v1',[]);
+  brief=await Store.get('menu_brief_v1',true);syncBriefChips();
+  learned=new Set(saved.filter(id=>DISHES.some(d=>d.id===id)));
+  updateProgress();
+  rebuildDeck();
+})();
+</script>
+</body>
+</html>
